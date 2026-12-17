@@ -1,0 +1,46 @@
+# How webbot runs this skill. SKILL.md stays the instructions people use with
+# their own agent. worker.md is the version for webbot's sandboxed workers:
+# the same steps, with approval moved to the end, in Mattermost.
+name: create-ticket-pr
+summary: Turn a Jira bug or maintenance ticket into a draft pull request
+kind: change
+input: jira-ticket
+triggers:
+  jira: create-ticket-pr
+  mattermost: ticket-pr
+repo:
+  choose: graph
+  allow: ["canonical/*"]
+worker:
+  instructions: worker.md
+  include:
+    - references/safety.md
+    - references/intake.md
+    - references/writing.md
+    - references/lessons.md
+  model: sonnet
+  effort: medium
+  max_steps: 60
+  max_minutes: 20
+  max_cost_usd: 2
+  # Commands the worker may run. Anything else is refused, and none of them
+  # gets network access.
+  checks:
+    - "python3 -m unittest*"
+    - "python3 -m pytest*"
+    - "python3 -m flake8*"
+    - "python3 -m black --check*"
+    - "python3 -m djlint --check*"
+    - "yarn lint*"
+    - "yarn test*"
+    - "yarn run lint*"
+    - "yarn run test*"
+    - "yarn build*"
+    - "npx eslint*"
+    - "npx stylelint*"
+    - "npx prettier --check*"
+approval: requester
+output:
+  pull_request: draft
+  # Run a quick model review on the draft once it's open.
+  review: quick

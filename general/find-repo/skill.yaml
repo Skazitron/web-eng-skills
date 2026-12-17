@@ -1,0 +1,17 @@
+# How webbot runs this skill. With no answer instructions, the reply is the
+# repository webbot's index picks, so it costs nothing unless two
+# repositories are close and a cheap model breaks the tie.
+name: find-repo
+summary: Say which repository and files a Jira ticket is about
+kind: answer
+input: jira-ticket
+triggers:
+  mattermost: find-repo
+  jira: find-repo
+repo:
+  choose: graph
+  allow: ["canonical/*"]
+approval: none
+output:
+  pull_request: none
+  review: none
